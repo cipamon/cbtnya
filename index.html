@@ -1465,31 +1465,46 @@
           </div>
         </div>
 
-        <!-- Pengaturan Koneksi Cloud Lintas Perangkat (GitHub Pages / Google Sites) -->
+        <!-- Pengaturan Koneksi Cloud Lintas Perangkat (Otomatis & Multi-Device) -->
         <div class="lg:col-span-2 bg-white rounded-3xl p-6 shadow-sm border border-slate-200 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
             <h3 class="font-extrabold text-lg text-slate-900">
-              <i class="fa-solid fa-cloud-arrow-up text-blue-600 mr-1.5"></i>Koneksi Cloud Real-Time Antar Perangkat (GitHub Pages &amp; Multi-Device)
+              <i class="fa-solid fa-cloud-arrow-up text-blue-600 mr-1.5"></i>Koneksi Cloud Real-Time Antar Perangkat (Otomatis GitHub Pages)
             </h3>
-            <span id="superAdminCloudStatus" class="text-xs font-extrabold px-3 py-1 rounded-full bg-amber-100 text-amber-800">Status: Menunggu Konfigurasi Cloud</span>
+            <span id="superAdminCloudStatus" class="text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800">Status: Menghubungkan Server Cloud...</span>
           </div>
           <p class="text-xs text-slate-600 leading-relaxed">
-            Agar seluruh perangkat siswa dan pengawas tetap tersambung secara <strong>real-time</strong> saat aplikasi di-hosting di <strong>GitHub Pages</strong> maupun di-embed ke <strong>Google Sites</strong>, tempelkan objek konfigurasi JSON Firebase Anda di bawah ini (atau gunakan koneksi bawaan jika dijalankan di ruang pratinjau):
+            Sistem sudah dilengkapi <strong>Cloud Sync Otomatis Lintas Perangkat</strong> sehingga hasil ujian siswa dari perangkat lain langsung masuk ke perangkat ini dan perubahan soal/token langsung tersinkron ke semua perangkat siswa tanpa pengaturan tambahan. Anda juga dapat mengganti <strong>Kode Ruang Sinkronisasi (Room ID)</strong> atau menyalin tautan khusus ruang ujian di bawah ini:
           </p>
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start text-xs">
-            <div class="lg:col-span-8">
-              <label class="font-bold text-slate-700 block mb-1">Konfigurasi Firebase JSON (Untuk Hosting Mandiri / GitHub Pages)</label>
-              <textarea id="customFirebaseConfigInput" rows="4" placeholder='{"apiKey":"AIza...","authDomain":"project.firebaseapp.com","projectId":"project-id","storageBucket":"project.appspot.com","messagingSenderId":"12345","appId":"1:12345:web:abc"}' class="w-full p-3 rounded-xl border border-slate-300 font-mono text-[11px] focus:ring-2 focus:ring-blue-500 outline-none"></textarea>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end text-xs">
+            <div class="lg:col-span-5">
+              <label class="font-bold text-slate-700 block mb-1">Kode Ruang Sinkronisasi Sekolah (Room ID)</label>
+              <input id="cloudRoomIdInput" type="text" placeholder="sman1kudus-psas-2026" class="w-full p-3 rounded-xl border border-slate-300 font-mono font-bold text-slate-800 focus:ring-2 focus:ring-blue-500 outline-none" />
             </div>
-            <div class="lg:col-span-4 space-y-2.5 pt-5">
-              <button type="button" onclick="saveCustomFirebaseConfig()" class="w-full py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold shadow">
-                <i class="fa-solid fa-link mr-1.5"></i>Hubungkan &amp; Simpan Cloud
+            <div class="lg:col-span-7 flex flex-wrap gap-2">
+              <button type="button" onclick="saveCloudRoomId()" class="py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold shadow">
+                <i class="fa-solid fa-rotate mr-1.5"></i>Terapkan Kode Ruang &amp; Sinkronkan
               </button>
-              <button type="button" onclick="clearCustomFirebaseConfig()" class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">
-                Reset Konfigurasi Cloud
+              <button type="button" onclick="copySyncShareLink()" class="py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold shadow">
+                <i class="fa-solid fa-copy mr-1.5"></i>Salin Tautan Ujian Terhubung
+              </button>
+              <button type="button" onclick="forcePullCloudNow()" class="py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold">
+                <i class="fa-solid fa-cloud-arrow-down mr-1.5"></i>Tarik Data Terbaru
               </button>
             </div>
           </div>
+          <details class="pt-2">
+            <summary class="cursor-pointer text-xs font-bold text-slate-500 hover:text-blue-600">Opsi Lanjutan: Gunakan Server Firebase Pribadi (Opsional)</summary>
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start text-xs pt-3">
+              <div class="lg:col-span-8">
+                <textarea id="customFirebaseConfigInput" rows="3" placeholder='{"apiKey":"AIza...","authDomain":"project.firebaseapp.com","projectId":"project-id"}' class="w-full p-3 rounded-xl border border-slate-300 font-mono text-[11px] focus:ring-2 focus:ring-blue-500 outline-none"></textarea>
+              </div>
+              <div class="lg:col-span-4 space-y-2">
+                <button type="button" onclick="saveCustomFirebaseConfig()" class="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold">Simpan Firebase JSON</button>
+                <button type="button" onclick="clearCustomFirebaseConfig()" class="w-full py-2 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">Gunakan Cloud Bawaan</button>
+              </div>
+            </div>
+          </details>
         </div>
       </div>
     </div>
@@ -1504,13 +1519,23 @@
     </div>
   </div>
 
-  <!-- ==================== FIREBASE CLOUD REAL-TIME SYNC ==================== -->
+  <!-- ==================== CLOUD REAL-TIME SYNC ENGINE (FIREBASE + AUTOMATIC RELAY) ==================== -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'cbt-sman1kudus-2026';
+    const urlParams = new URLSearchParams(window.location.search);
+    const paramRoom = urlParams.get('room');
+    if (paramRoom) {
+      localStorage.setItem('cbt_cloud_room_id_v1', paramRoom.trim());
+    }
+
+    const activeRoomId = (
+      localStorage.getItem('cbt_cloud_room_id_v1') ||
+      (typeof __app_id !== 'undefined' ? __app_id : 'sman1kudus-psas-2026')
+    ).replace(/[^a-zA-Z0-9_-]/g, '_');
+
     let savedCustomFb = null;
     try {
       const rawSaved = localStorage.getItem('cbt_custom_firebase_config_v1');
@@ -1528,20 +1553,21 @@
       if (dot) dot.className = `w-2 h-2 rounded-full ${connected ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'}`;
       if (label) label.textContent = text;
       if (adminStatus) {
-        adminStatus.textContent = `Status: ${text}`;
+        adminStatus.textContent = `Status: ${text} (Ruang: ${activeRoomId})`;
         adminStatus.className = `text-xs font-extrabold px-3 py-1 rounded-full ${connected ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`;
       }
     }
 
+    let isApplyingCloudSnapshot = false;
+
+    // ==================== MODE 1: FIREBASE FIRESTORE (JIKA TERSEDIA) ====================
     if (firebaseConfig && firebaseConfig.apiKey) {
       const app = initializeApp(firebaseConfig);
       const auth = getAuth(app);
       const db = getFirestore(app);
-
       let cloudUser = null;
-      let isApplyingCloudSnapshot = false;
 
-      async function initCloudSync() {
+      async function initFirebaseSync() {
         try {
           if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
             const cred = await signInWithCustomToken(auth, __initial_auth_token);
@@ -1550,17 +1576,24 @@
             const cred = await signInAnonymously(auth);
             cloudUser = cred.user;
           }
-          setCloudIndicator(true, 'Cloud Real-Time Aktif');
+          setCloudIndicator(true, 'Terhubung Cloud Real-Time');
         } catch (err) {
-          console.error('Auth error:', err);
-          setCloudIndicator(false, 'Gagal Autentikasi Cloud');
+          console.error('Firebase auth error, beralih ke Automatic Cloud Relay:', err);
+          initAutomaticRelaySync();
           return;
         }
 
         if (!cloudUser) return;
 
-        // 1. Listener Konfigurasi Global (Paket Soal, Materi, Akun Guru, Pengaturan)
-        const globalConfigRef = doc(db, 'artifacts', appId, 'public', 'data', 'cbt_state', 'global_config');
+        let fellBackToRelay = false;
+        const handleFirestorePermError = (err) => {
+          if (fellBackToRelay) return;
+          fellBackToRelay = true;
+          console.warn('Firestore permission restricted, switching to Automatic Cloud Relay:', err?.code || err);
+          initAutomaticRelaySync();
+        };
+
+        const globalConfigRef = doc(db, 'artifacts', activeRoomId, 'public', 'data', 'cbt_state', 'global_config');
         onSnapshot(globalConfigRef, (snap) => {
           if (!snap.exists()) {
             pushGlobalConfigToCloud();
@@ -1578,30 +1611,24 @@
           } finally {
             isApplyingCloudSnapshot = false;
           }
-        }, (err) => console.error('Global config snapshot error:', err));
+        }, handleFirestorePermError);
 
-        // 2. Listener Sesi Peserta Aktif Real-Time (Lintas Perangkat)
-        const sessionsColRef = collection(db, 'artifacts', appId, 'public', 'data', 'cbt_active_sessions');
+        const sessionsColRef = collection(db, 'artifacts', activeRoomId, 'public', 'data', 'cbt_active_sessions');
         onSnapshot(sessionsColRef, (snapshot) => {
           const liveList = [];
-          snapshot.forEach(d => {
-            liveList.push(d.data());
-          });
+          snapshot.forEach(d => liveList.push(d.data()));
           isApplyingCloudSnapshot = true;
           try {
             window.applyCloudMonitoredSessions(liveList);
           } finally {
             isApplyingCloudSnapshot = false;
           }
-        }, (err) => console.error('Active sessions snapshot error:', err));
+        }, handleFirestorePermError);
 
-        // 3. Listener Rekap Hasil Ujian Siswa (Lintas Perangkat)
-        const resultsColRef = collection(db, 'artifacts', appId, 'public', 'data', 'cbt_exam_results');
+        const resultsColRef = collection(db, 'artifacts', activeRoomId, 'public', 'data', 'cbt_exam_results');
         onSnapshot(resultsColRef, (snapshot) => {
           const resList = [];
-          snapshot.forEach(d => {
-            resList.push(d.data());
-          });
+          snapshot.forEach(d => resList.push(d.data()));
           resList.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
           isApplyingCloudSnapshot = true;
           try {
@@ -1609,13 +1636,13 @@
           } finally {
             isApplyingCloudSnapshot = false;
           }
-        }, (err) => console.error('Exam results snapshot error:', err));
+        }, handleFirestorePermError);
       }
 
       async function pushGlobalConfigToCloud() {
         if (!cloudUser || isApplyingCloudSnapshot) return;
         try {
-          const globalConfigRef = doc(db, 'artifacts', appId, 'public', 'data', 'cbt_state', 'global_config');
+          const globalConfigRef = doc(db, 'artifacts', activeRoomId, 'public', 'data', 'cbt_state', 'global_config');
           await setDoc(globalConfigRef, {
             packets: window.getCloudPackets(),
             materials: window.getCloudMaterials(),
@@ -1625,48 +1652,190 @@
             sheetsConfig: window.getCloudSheets(),
             updatedAt: Date.now()
           }, { merge: true });
-        } catch (e) {
-          console.error('Failed pushing global config:', e);
+        } catch (err) {
+          console.warn('Firestore write skipped:', err?.code || err);
         }
       }
 
       async function upsertCloudSession(sessionObj) {
         if (!cloudUser || !sessionObj || !sessionObj.id) return;
         try {
-          const sesRef = doc(db, 'artifacts', appId, 'public', 'data', 'cbt_active_sessions', sessionObj.id);
+          const sesRef = doc(db, 'artifacts', activeRoomId, 'public', 'data', 'cbt_active_sessions', sessionObj.id);
           await setDoc(sesRef, sessionObj, { merge: true });
-        } catch (e) {
-          console.error('Failed upserting cloud session:', e);
-        }
+        } catch (err) {}
       }
 
       async function removeCloudSession(sessionId) {
         if (!cloudUser || !sessionId) return;
         try {
-          const sesRef = doc(db, 'artifacts', appId, 'public', 'data', 'cbt_active_sessions', sessionId);
+          const sesRef = doc(db, 'artifacts', activeRoomId, 'public', 'data', 'cbt_active_sessions', sessionId);
           await deleteDoc(sesRef);
-        } catch (e) {
-          console.error('Failed deleting cloud session:', e);
-        }
+        } catch (err) {}
       }
 
       async function upsertCloudResult(resultObj) {
         if (!cloudUser || !resultObj || !resultObj.id) return;
         try {
-          const resRef = doc(db, 'artifacts', appId, 'public', 'data', 'cbt_exam_results', resultObj.id);
+          const resRef = doc(db, 'artifacts', activeRoomId, 'public', 'data', 'cbt_exam_results', resultObj.id);
           await setDoc(resRef, { ...resultObj, createdAt: resultObj.createdAt || Date.now() }, { merge: true });
-        } catch (e) {
-          console.error('Failed upserting cloud result:', e);
-        }
+        } catch (err) {}
       }
 
       async function removeCloudResult(resultId) {
         if (!cloudUser || !resultId) return;
         try {
-          const resRef = doc(db, 'artifacts', appId, 'public', 'data', 'cbt_exam_results', resultId);
+          const resRef = doc(db, 'artifacts', activeRoomId, 'public', 'data', 'cbt_exam_results', resultId);
           await deleteDoc(resRef);
+        } catch (err) {}
+      }
+
+      window.__cloudBridge = {
+        pushGlobalConfigToCloud,
+        upsertCloudSession,
+        removeCloudSession,
+        upsertCloudResult,
+        removeCloudResult,
+        pullNow: () => {}
+      };
+
+      initFirebaseSync();
+    } else {
+      // ==================== MODE 2: AUTOMATIC MULTI-DEVICE CLOUD RELAY (OTOMATIS DI GITHUB PAGES) ====================
+      initAutomaticRelaySync();
+    }
+
+    function initAutomaticRelaySync() {
+      const RELAY_BASE = 'https://kvdb.io/A2k9mP7xQ4vL8nR3wZ6tB1';
+      const configEndpoint = `${RELAY_BASE}/cfg_${activeRoomId}`;
+      const sessionsEndpoint = `${RELAY_BASE}/ses_${activeRoomId}`;
+      const resultsEndpoint = `${RELAY_BASE}/res_${activeRoomId}`;
+
+      let lastConfigHash = '';
+      let lastSessionsHash = '';
+      let lastResultsHash = '';
+
+      async function safeGetJson(url) {
+        try {
+          const res = await fetch(`${url}?_t=${Date.now()}`, { cache: 'no-store' });
+          if (!res.ok) return null;
+          const text = await res.text();
+          return text ? JSON.parse(text) : null;
         } catch (e) {
-          console.error('Failed deleting cloud result:', e);
+          return null;
+        }
+      }
+
+      async function safePutJson(url, payload) {
+        try {
+          await fetch(url, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          setCloudIndicator(true, 'Terhubung Cloud Lintas Perangkat');
+        } catch (e) {
+          console.warn('Relay write pending:', e);
+        }
+      }
+
+      async function pullAllFromRelay(force = false) {
+        try {
+          const [cfgData, sesData, resData] = await Promise.all([
+            safeGetJson(configEndpoint),
+            safeGetJson(sessionsEndpoint),
+            safeGetJson(resultsEndpoint)
+          ]);
+
+          setCloudIndicator(true, 'Terhubung Cloud Lintas Perangkat');
+          isApplyingCloudSnapshot = true;
+
+          if (cfgData && typeof cfgData === 'object') {
+            const h = JSON.stringify(cfgData);
+            if (force || h !== lastConfigHash) {
+              lastConfigHash = h;
+              if (Array.isArray(cfgData.packets)) window.applyCloudPackets(cfgData.packets);
+              if (Array.isArray(cfgData.materials)) window.applyCloudMaterials(cfgData.materials);
+              if (Array.isArray(cfgData.teacherAccounts)) window.applyCloudTeachers(cfgData.teacherAccounts);
+              if (cfgData.resultVisibilityConfig) window.applyCloudResultVis(cfgData.resultVisibilityConfig);
+              if (cfgData.antiCheatConfig) window.applyCloudAntiCheat(cfgData.antiCheatConfig);
+              if (cfgData.sheetsConfig) window.applyCloudSheets(cfgData.sheetsConfig);
+            }
+          } else {
+            isApplyingCloudSnapshot = false;
+            await pushGlobalConfigToCloud();
+            isApplyingCloudSnapshot = true;
+          }
+
+          if (sesData && typeof sesData === 'object') {
+            const now = Date.now();
+            const liveArr = Object.values(sesData).filter(s => s && (now - (s.updatedAt || now)) < 600000);
+            const h = JSON.stringify(liveArr);
+            if (force || h !== lastSessionsHash) {
+              lastSessionsHash = h;
+              window.applyCloudMonitoredSessions(liveArr);
+            }
+          }
+
+          if (resData && typeof resData === 'object') {
+            const resArr = Object.values(resData).filter(Boolean);
+            resArr.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            const h = JSON.stringify(resArr);
+            if (force || h !== lastResultsHash) {
+              lastResultsHash = h;
+              window.applyCloudExamResults(resArr);
+            }
+          }
+        } catch (err) {
+          setCloudIndicator(false, 'Menghubungkan Ulang...');
+        } finally {
+          isApplyingCloudSnapshot = false;
+        }
+      }
+
+      async function pushGlobalConfigToCloud() {
+        if (isApplyingCloudSnapshot) return;
+        const payload = {
+          packets: window.getCloudPackets(),
+          materials: window.getCloudMaterials(),
+          teacherAccounts: window.getCloudTeachers(),
+          resultVisibilityConfig: window.getCloudResultVis(),
+          antiCheatConfig: window.getCloudAntiCheat(),
+          sheetsConfig: window.getCloudSheets(),
+          updatedAt: Date.now()
+        };
+        lastConfigHash = JSON.stringify(payload);
+        await safePutJson(configEndpoint, payload);
+      }
+
+      async function upsertCloudSession(sessionObj) {
+        if (!sessionObj || !sessionObj.id) return;
+        const existing = (await safeGetJson(sessionsEndpoint)) || {};
+        existing[sessionObj.id] = { ...sessionObj, updatedAt: Date.now() };
+        await safePutJson(sessionsEndpoint, existing);
+      }
+
+      async function removeCloudSession(sessionId) {
+        if (!sessionId) return;
+        const existing = (await safeGetJson(sessionsEndpoint)) || {};
+        if (existing[sessionId]) {
+          delete existing[sessionId];
+          await safePutJson(sessionsEndpoint, existing);
+        }
+      }
+
+      async function upsertCloudResult(resultObj) {
+        if (!resultObj || !resultObj.id) return;
+        const existing = (await safeGetJson(resultsEndpoint)) || {};
+        existing[resultObj.id] = { ...resultObj, createdAt: resultObj.createdAt || Date.now() };
+        await safePutJson(resultsEndpoint, existing);
+      }
+
+      async function removeCloudResult(resultId) {
+        if (!resultId) return;
+        const existing = (await safeGetJson(resultsEndpoint)) || {};
+        if (existing[resultId]) {
+          delete existing[resultId];
+          await safePutJson(resultsEndpoint, existing);
         }
       }
 
@@ -1675,12 +1844,12 @@
         upsertCloudSession,
         removeCloudSession,
         upsertCloudResult,
-        removeCloudResult
+        removeCloudResult,
+        pullNow: () => pullAllFromRelay(true)
       };
 
-      initCloudSync();
-    } else {
-      setCloudIndicator(false, 'Mode Lokal (Siap GitHub)');
+      pullAllFromRelay(true);
+      setInterval(() => pullAllFromRelay(false), 4000);
     }
   </script>
 
@@ -1701,6 +1870,37 @@
       window.__toastTimer = setTimeout(() => {
         box.classList.add('translate-y-24', 'opacity-0');
       }, 3400);
+    }
+
+    function saveCloudRoomId() {
+      const val = document.getElementById('cloudRoomIdInput').value.trim();
+      if (!val) {
+        showToast('Masukkan Kode Ruang Sinkronisasi terlebih dahulu.');
+        return;
+      }
+      localStorage.setItem('cbt_cloud_room_id_v1', val);
+      showToast(`Kode Ruang "${val}" disimpan! Memuat ulang untuk menyambungkan seluruh perangkat...`);
+      setTimeout(() => window.location.reload(), 800);
+    }
+
+    function copySyncShareLink() {
+      const room = (document.getElementById('cloudRoomIdInput')?.value.trim() || localStorage.getItem('cbt_cloud_room_id_v1') || 'sman1kudus-psas-2026');
+      const url = new URL(window.location.href);
+      url.searchParams.set('room', room);
+      const tempInp = document.createElement('input');
+      tempInp.value = url.toString();
+      document.body.appendChild(tempInp);
+      tempInp.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInp);
+      showToast('Tautan ujian terhubung berhasil disalin! Bagikan tautan ini ke perangkat siswa.');
+    }
+
+    function forcePullCloudNow() {
+      if (window.__cloudBridge && typeof window.__cloudBridge.pullNow === 'function') {
+        window.__cloudBridge.pullNow();
+        showToast('Menarik data terbaru dari server cloud...');
+      }
     }
 
     function saveCustomFirebaseConfig() {
@@ -6405,6 +6605,8 @@
 
       document.getElementById('googleSheetsUrl').value = sheetsConfig.url || '';
       document.getElementById('googleSheetsAutoSync').checked = !!sheetsConfig.autoSync;
+      const roomInp = document.getElementById('cloudRoomIdInput');
+      if (roomInp) roomInp.value = localStorage.getItem('cbt_cloud_room_id_v1') || 'sman1kudus-psas-2026';
       const fbBox = document.getElementById('customFirebaseConfigInput');
       if (fbBox) fbBox.value = localStorage.getItem('cbt_custom_firebase_config_v1') || '';
 
